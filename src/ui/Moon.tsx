@@ -1,7 +1,7 @@
 import React from 'react';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { useGym, usePalette } from '../store/themeStore';
-import { clampPhase, litPath, PLATE, plateDash } from './moon';
+import { clampPhase, litPath, PLATE, plateDash } from './moonLook';
 
 type Props = {
   /** 0 — новолуние, 1 — полнолуние */

@@ -13,7 +13,7 @@ import { TYPE, type TypeVariant } from '../../theme/type';
 import { HABIT_ICONS, Icon, IconTile, UI_ICONS, Wolf, type UiIconName } from '../icons';
 import { Badge, Card, Pill, Tag } from '../Sticker';
 import { Moon } from '../Moon';
-import { moonLook, type DayState } from '../moon';
+import { moonLook, type DayState } from '../moonLook';
 import { Segmented } from '../Segmented';
 import { CatalogControls } from './CatalogControls';
 import { CatalogRows } from './CatalogRows';

@@ -241,8 +241,6 @@ export const ru = {
   'form.unset': 'Не задано',
   'form.pickTime': 'Выбрать время…',
   'form.clear': 'Убрать',
-  'new.title': 'Новое',
-  'new.kind': 'Что это',
   'new.kind.task': 'Дело',
   'new.kind.habit': 'Привычка',
   'new.kind.goal': 'Цель',

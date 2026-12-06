@@ -8,7 +8,7 @@ import { TYPE } from '../../theme/type';
 import { AddRow, LinkRow } from '../Button';
 import { IconTile } from '../icons';
 import { Badge, Card, Pill } from '../Sticker';
-import type { DayState } from '../moon';
+import type { DayState } from '../moonLook';
 import { LogRow, MoonRow } from '../MoonRow';
 import { Notches } from '../Notches';
 import { PriorityMarks } from '../Priority';

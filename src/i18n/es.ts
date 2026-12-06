@@ -224,8 +224,6 @@ export const es: Record<MessageKey, Message> = {
   'form.unset': 'Sin definir',
   'form.pickTime': 'Elegir hora…',
   'form.clear': 'Quitar',
-  'new.title': 'Nuevo',
-  'new.kind': 'Qué es',
   'new.kind.task': 'Tarea',
   'new.kind.habit': 'Hábito',
   'new.kind.goal': 'Meta',

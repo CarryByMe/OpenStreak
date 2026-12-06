@@ -5,7 +5,7 @@ import type { Habit, ISODate } from '../../core/model';
 import type { MessageKey } from '../../i18n';
 import type { Translate } from '../../store/prefsStore';
 import type { MoonDay } from '../../ui/WeekMoons';
-import type { DayState } from '../../ui/moon';
+import type { DayState } from '../../ui/moonLook';
 import { dayMonth } from '../format';
 
 const short = (t: Translate, d: number) => t(`day.short.${d}` as MessageKey);

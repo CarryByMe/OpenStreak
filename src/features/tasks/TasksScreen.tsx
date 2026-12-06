@@ -29,7 +29,7 @@ import { RADIUS, SPACE, STROKE, TILT } from '../../theme/metrics';
 import { TYPE } from '../../theme/type';
 import { AddRow, IconButton, LinkRow } from '../../ui/Button';
 import { Card, type Tone } from '../../ui/Sticker';
-import { Chip } from '../../ui/Chip';
+import { SelectRow } from '../../ui/SelectRow';
 import { Icon } from '../../ui/icons';
 import { Segmented } from '../../ui/Segmented';
 import { MoonRow } from '../../ui/MoonRow';
@@ -78,6 +78,7 @@ export function TasksScreen() {
   const [selected, setSelected] = useState<ISODate>(today);
   const [showDone, setShowDone] = useState(false);
   const weekStart = effectiveSettings(data).weekStart;
+  const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 
   const areas = useMemo(
     () => live(data.areas).sort((a, b) => a.createdAt - b.createdAt),
@@ -244,36 +245,26 @@ export function TasksScreen() {
         returnKeyType="search"
       />
 
-      {
-        <View
-          style={styles.chips}
-          accessibilityRole="radiogroup"
-          accessibilityLabel={t('tasks.areas')}
-        >
-          {areas.length > 0 && (
-            <Chip
-              role="radio"
-              label={t('tasks.all')}
-              selected={area === null}
-              onPress={() => setArea(null)}
-            />
-          )}
-          {areas.map((a) => {
+      <SelectRow<string | null>
+        icon="habits"
+        label={cap(t('new.area'))}
+        value={area}
+        set={area !== null}
+        valueText={area !== null ? areaName.get(area) : undefined}
+        onChange={setArea}
+        options={[
+          { value: null, label: t('tasks.all') },
+          ...areas.map((a) => {
             const n = perArea.get(a.id) ?? 0;
-            return (
-              <Chip
-                key={a.id}
-                role="radio"
-                label={n ? t('tasks.areaCount', { name: a.name, count: n }) : a.name}
-                dot={a.color}
-                selected={area === a.id}
-                onPress={() => setArea(area === a.id ? null : a.id)}
-              />
-            );
-          })}
-          <Chip dashed label={t('area.add')} onPress={() => setAreaSheet((n) => n + 1)} />
-        </View>
-      }
+            return {
+              value: a.id,
+              label: n ? t('tasks.areaCount', { name: a.name, count: n }) : a.name,
+              dot: a.color,
+            };
+          }),
+        ]}
+        action={{ label: t('area.add'), onPress: () => setAreaSheet((n) => n + 1) }}
+      />
 
       {areaSheet > 0 && (
         <AreaSheet
@@ -438,7 +429,6 @@ function metaOf(task: Task, today: string, areas: Map<string, string>, t: Transl
 const styles = designStyles(() =>
   StyleSheet.create({
     content: { paddingHorizontal: SPACE.screenX, paddingBottom: SPACE.xl, gap: SPACE.block },
-    chips: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACE.tight },
     group: { marginTop: SPACE.xs, gap: SPACE.md },
     clip: { overflow: 'hidden', borderRadius: RADIUS.lg - STROKE.outline },
     empty: { gap: SPACE.md, paddingTop: SPACE.sm },

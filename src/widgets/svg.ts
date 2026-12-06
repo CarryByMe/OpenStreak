@@ -4,7 +4,7 @@
  * Чистые функции, цвета приходят снаружи (из `WidgetColors`).
  */
 import { readableOn } from '../theme/readable';
-import { clampPhase, litPath, PLATE, plateDash } from '../ui/moon';
+import { clampPhase, litPath, PLATE, plateDash } from '../ui/moonLook';
 import { UI_ICONS } from '../ui/icons/paths';
 import type { WidgetColors } from './view';
 

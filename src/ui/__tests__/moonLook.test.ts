@@ -1,5 +1,5 @@
 import { describe, expect, test } from '@jest/globals';
-import { clampPhase, dayPhase, habitPhase, litPath, moodPhase, moonLook } from '../moon';
+import { clampPhase, dayPhase, habitPhase, litPath, moodPhase, moonLook } from '../moonLook';
 
 describe('phases', () => {
   test('clamp', () => {

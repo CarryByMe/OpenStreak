@@ -27,7 +27,7 @@ import { usePalette, usePlain, useSoft } from '../../store/themeStore';
 import { SHADOW, SPACE, TILT } from '../../theme/metrics';
 import { TYPE } from '../../theme/type';
 import { AddRow, IconButton } from '../../ui/Button';
-import { Chip } from '../../ui/Chip';
+import { SelectRow } from '../../ui/SelectRow';
 import { HabitGlyph, IconTile } from '../../ui/icons';
 import { ScreenHeader } from '../../ui/ScreenHeader';
 import { Segmented } from '../../ui/Segmented';
@@ -70,6 +70,7 @@ export function HabitsScreen({ onOpen }: { onOpen: (habitId: string) => void }) 
   const [filter, setFilter] = useState<Filter>('all');
   const [area, setArea] = useState<string | null>(null);
   const { weekStart } = settingsOf(data);
+  const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 
   const all = useMemo(() => {
     const idx = indexHabits(data);
@@ -137,24 +138,17 @@ export function HabitsScreen({ onOpen }: { onOpen: (habitId: string) => void }) 
       )}
 
       {all.length > 0 && areas.length > 0 && (
-        <View style={styles.chips} accessibilityRole="radiogroup">
-          <Chip
-            role="radio"
-            label={t('tasks.all')}
-            selected={areaId === null}
-            onPress={() => setArea(null)}
-          />
-          {areas.map((a) => (
-            <Chip
-              key={a.id}
-              role="radio"
-              label={a.name}
-              dot={a.color}
-              selected={areaId === a.id}
-              onPress={() => setArea(areaId === a.id ? null : a.id)}
-            />
-          ))}
-        </View>
+        <SelectRow<string | null>
+          icon="habits"
+          label={cap(t('new.area'))}
+          value={areaId}
+          set={areaId !== null}
+          onChange={setArea}
+          options={[
+            { value: null, label: t('tasks.all') },
+            ...areas.map((a) => ({ value: a.id, label: a.name, dot: a.color })),
+          ]}
+        />
       )}
 
       {all.length === 0 && (
@@ -345,7 +339,6 @@ const styles = designStyles(() =>
     titles: { flex: 1, minWidth: 0 },
     note: { alignItems: 'flex-start' },
     empty: { gap: SPACE.md },
-    chips: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACE.tight },
     plainRow: {
       flexDirection: 'row',
       alignItems: 'flex-start',

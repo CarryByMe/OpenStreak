@@ -27,7 +27,6 @@ import { HabitGlyph } from '../../ui/icons';
 import { FormRow } from '../../ui/FormRow';
 import { OptionTile } from '../../ui/OptionTile';
 import { PriorityPicker } from '../../ui/Priority';
-import { Segmented } from '../../ui/Segmented';
 import { SelectRow } from '../../ui/SelectRow';
 import { Sheet } from '../../ui/Sheet';
 import { NO_WEB_OUTLINE, TextField } from '../../ui/TextField';
@@ -38,7 +37,7 @@ import { AreaSheet } from '../areas/AreaSheet';
 import { usePlaceAccess } from '../places/placeAccessStore';
 import { PlaceSheet } from '../places/PlaceSheet';
 import { geofenceAccess } from '../../services/geofence';
-import { useNewSheet, type NewKind } from './newSheetStore';
+import { useNewSheet } from './newSheetStore';
 import { addFromText, SubtasksEditor, type SubtaskRow } from './SubtasksEditor';
 
 /** Системный выбор даты и времени есть только на телефонах. */
@@ -84,7 +83,7 @@ function NewSheetForm() {
   const areas = useDataStore((s) => s.data.areas);
   const areaList = useMemo(() => live(areas).sort((a, b) => a.createdAt - b.createdAt), [areas]);
 
-  const [kind, setKind] = useState<NewKind>(initialKind);
+  const kind = initialKind;
   const [title, setTitle] = useState(
     editing?.title ?? editingHabit?.name ?? editingGoal?.text ?? ''
   );
@@ -144,11 +143,6 @@ function NewSheetForm() {
     initialKind === 'goal' ? 'deadline' : initialKind === 'habit' ? 'kind' : 'when'
   );
   const toggleRow = (k: string) => setOpenRow((cur) => (cur === k ? null : k));
-
-  const changeKind = (k: NewKind) => {
-    setKind(k);
-    setDate(k === 'goal' ? null : (initialDate ?? today));
-  };
 
   const tomorrow = addDays(today, 1);
   const custom = date !== null && date !== today && date !== tomorrow;
@@ -243,8 +237,6 @@ function NewSheetForm() {
     else setRemindAt(timeOf(value));
   };
 
-  const label = (k: NewKind) => t(`new.kind.${k}` as MessageKey);
-
   const pal = usePalette();
   const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 
@@ -267,26 +259,12 @@ function NewSheetForm() {
       action={{ label: t('area.add'), onPress: () => setAreaSheet(true) }}
     />
   );
-  const placeName = placeId ? (placeList.find((x) => x.id === placeId)?.name ?? '') : '';
   const short = (x: string) => (x.length > 22 ? `${x.slice(0, 21)}…` : x);
   const titleKey = kind === 'task' ? 'new.task' : kind === 'habit' ? 'new.habit' : 'new.goal';
 
   /** «Обычный»: поле названия и строки со значениями; выбор раскрывается внутри строки. */
   const plainBody = (
     <>
-      {!editingAny && (
-        <Segmented<NewKind>
-          label={t('new.kind')}
-          on="bg"
-          value={kind}
-          onChange={(k) => {
-            changeKind(k);
-            setOpenRow(k === 'goal' ? 'deadline' : k === 'habit' ? 'kind' : 'when');
-          }}
-          items={(['task', 'habit', 'goal'] as const).map((k) => ({ value: k, label: label(k) }))}
-        />
-      )}
-
       <TextInput
         accessibilityLabel={t(titleKey)}
         placeholder={cap(t(titleKey))}
@@ -344,49 +322,34 @@ function NewSheetForm() {
         )}
 
         {kind === 'habit' && (
-          <FormRow
+          <SelectRow<boolean>
             icon="pack"
             label={cap(t('new.habitKind'))}
-            value={t(bad ? 'habit.bad' : 'habit.good')}
+            value={bad}
             set
-            open={openRow === 'kind'}
-            onPress={() => toggleRow('kind')}
-          >
-            <View style={styles.chips} accessibilityRole="radiogroup">
-              <Chip
-                size="md"
-                role="radio"
-                label={t('habit.good')}
-                selected={!bad}
-                onPress={() => setBad(false)}
-              />
-              <Chip
-                size="md"
-                role="radio"
-                label={t('habit.bad')}
-                selected={bad}
-                onPress={() => setBad(true)}
-              />
-            </View>
-          </FormRow>
+            onChange={setBad}
+            options={[
+              { value: false, label: t('habit.good') },
+              { value: true, label: t('habit.bad') },
+            ]}
+          />
         )}
 
         {kind === 'habit' && (
-          <FormRow
+          <SelectRow<number>
             icon="calendar"
             label={cap(t('habit.days'))}
-            value={scheduleLabel(t, days, weekStart)}
+            multiple
+            values={days ?? []}
+            valueText={scheduleLabel(t, days, weekStart)}
             set={days !== null}
-            open={openRow === 'days'}
-            onPress={() => toggleRow('days')}
-          >
-            <DaysPicker
-              days={days}
-              weekStart={weekStart}
-              onToggle={toggleDay}
-              onAll={() => setDays(null)}
-            />
-          </FormRow>
+            onChangeValues={(next) => setDays(next.length === 0 || next.length === 7 ? null : next)}
+            reset={{ label: t('habits.everyDay'), icon: 'history', onReset: () => setDays(null) }}
+            options={Array.from({ length: 7 }, (_, i) => (i + weekStart) % 7).map((d) => ({
+              value: d,
+              label: cap(t(`day.short.${d}` as MessageKey)),
+            }))}
+          />
         )}
 
         {kind === 'habit' && (
@@ -468,57 +431,37 @@ function NewSheetForm() {
         )}
 
         {kind !== 'goal' && !(kind === 'habit' && bad) && (
-          <FormRow
-            icon="place"
-            label={cap(t('new.place'))}
-            value={
-              placeId
-                ? `${placeName} · ${t(placeTrigger === 'enter' ? 'place.enter' : 'place.exit').toLowerCase()}`
-                : t('place.none')
-            }
-            set={placeId !== null}
-            open={openRow === 'place'}
-            onPress={() => toggleRow('place')}
-          >
-            <View style={styles.chips} accessibilityRole="radiogroup">
-              <Chip
-                size="md"
-                role="radio"
-                label={t('place.none')}
-                selected={placeId === null}
-                onPress={() => setPlaceId(null)}
-              />
-              {placeList.map((pl) => (
-                <Chip
-                  key={pl.id}
-                  size="md"
-                  role="radio"
-                  label={pl.name}
-                  selected={placeId === pl.id}
-                  onPress={() => setPlaceId(pl.id)}
-                />
-              ))}
-              <Chip size="md" dashed label={t('places.add')} onPress={() => setPlaceSheet(true)} />
-            </View>
+          <>
+            <SelectRow<string | null>
+              icon="place"
+              label={cap(t('new.place'))}
+              value={placeId}
+              set={placeId !== null}
+              onChange={setPlaceId}
+              options={[
+                { value: null, label: t('place.none'), icon: 'close' as const },
+                ...placeList.map((pl) => ({
+                  value: pl.id,
+                  label: pl.name,
+                  icon: 'place' as const,
+                })),
+              ]}
+              action={{ label: t('places.add'), onPress: () => setPlaceSheet(true) }}
+            />
             {placeId !== null && (
-              <View style={styles.chips} accessibilityRole="radiogroup">
-                <Chip
-                  size="md"
-                  role="radio"
-                  label={t('place.enter')}
-                  selected={placeTrigger === 'enter'}
-                  onPress={() => setPlaceTrigger('enter')}
-                />
-                <Chip
-                  size="md"
-                  role="radio"
-                  label={t('place.exit')}
-                  selected={placeTrigger === 'exit'}
-                  onPress={() => setPlaceTrigger('exit')}
-                />
-              </View>
+              <SelectRow<PlaceTrigger>
+                icon="repeat"
+                label={cap(t('place.trigger'))}
+                value={placeTrigger}
+                set
+                onChange={setPlaceTrigger}
+                options={[
+                  { value: 'enter', label: t('place.enter') },
+                  { value: 'exit', label: t('place.exit') },
+                ]}
+              />
             )}
-          </FormRow>
+          </>
         )}
 
         {HAS_PICKER && kind !== 'goal' && !(kind === 'habit' && bad) && (
@@ -579,7 +522,7 @@ function NewSheetForm() {
             ? 'edit.habit'
             : editingGoal
               ? 'edit.goal'
-              : 'new.title'
+              : (`new.kind.${kind}` as MessageKey)
       )}
       footer={
         <View style={styles.footer}>
@@ -605,19 +548,6 @@ function NewSheetForm() {
         plainBody
       ) : (
         <>
-          {!editingAny && (
-            <Segmented<NewKind>
-              label={t('new.kind')}
-              on="bg"
-              value={kind}
-              onChange={changeKind}
-              items={(['task', 'habit', 'goal'] as const).map((k) => ({
-                value: k,
-                label: label(k),
-              }))}
-            />
-          )}
-
           <TextField
             label={t(kind === 'task' ? 'new.task' : kind === 'habit' ? 'new.habit' : 'new.goal')}
             value={title}

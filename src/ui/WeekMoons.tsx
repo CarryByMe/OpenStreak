@@ -6,7 +6,7 @@ import { usePalette, usePlain } from '../store/themeStore';
 import { TYPE } from '../theme/type';
 import { Moon } from './Moon';
 import { PlainDay } from './PlainMark';
-import { moonLook, type DayState } from './moon';
+import { moonLook, type DayState } from './moonLook';
 
 export type MoonDay = {
   /** 0 = вс … 6 = сб */
